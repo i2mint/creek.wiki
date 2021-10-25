@@ -1,6 +1,55 @@
 # Example interfaces
 
+## Slabs
+
+Sometimes all we need to do is iterate through the data. 
+- The data might be uni- or multi-dimensional.
+- The data might be live, or persisted.
+- The size of the data items might be fixed (e.g. video/audio frames) or not (e.g. files). 
+- Several layers of "structuring" (e.g. split, map, aggregate) may be needed to produce the wanted slabs from the source(s)
+
+![interval_query_--_ordered,_non-overlapping](https://user-images.githubusercontent.com/1906276/133861966-9a1a7bc0-ebcc-49af-b584-a5c012739439.jpg)
+
+
+```python
+slabs = make_iterator_of_streaming_data(...)
+for slab in slabs:
+... # do stuff with slab
+```
+
+Things often involved in making slabs:
+- Chunking data (gathering data until the total is some fixed size, and releasing that "chunk")
+- Chunking time (generate intervals of time, then extracting the corresponding data for that interval)
+- Smart chunking: Sending base slabs through come computation pipeline to decide whether to include it in the iteration or not
+
+
+Some terminology proposals:
+
+```python
+from typing import Iterable
+from atypes.util import MyType
+
+TimeIndexedItem = MyType(
+    'TimeIndexedItem', Any, 
+    doc='Data that is (implicitly or explicitly) time-indexed.'
+)
+Slab = MyType(
+    'Slab', Iterable[TimeIndexedItem],  # extra condition: all items within a same interval
+    doc='A collection of (time-indexed) items of a same interval of time.',
+)
+```
+
+Other terms proposed (also in `atypes`): 
+* `Hunk` (fixed size slab), 
+* `Segment` (uni-dimensional slab), 
+* `Chunk` (fixed size uni-dimensional slab)
+
+
 ## MultiStream matrix
+
+Sometimes we need to 
+![image](https://user-images.githubusercontent.com/1906276/138754719-a768221a-4603-4c1d-abb0-45a40991b022.png)
+
 
 ```python
 s = MultiChannelStream(...)
@@ -17,8 +66,10 @@ For example:
 
 In some cases, it's easy (and not dangerous) to support multiple such interfaces. For example: `s` could support both `s[ch][bt:tt]` and `s[ch, bt:tt]`. Note that `s[ch][bt:tt]` and `s[ch, bt:tt]` could be equivalent, or even the code for one just using the code for the other; but in some cases `s[ch, bt:tt]` could offer opportunities for optimization since the code now has more visibility on the user's intentions (get data for channel, and slice it... This may remind you of the optimization opportunities of GraphML over REST.). 
 
-Note that the concerns expressed above are separate, but will need to play along with a few other related concerns: Index unit, sourcing, and caching.
 
+## Other concerns
+
+Note that the concerns expressed above are separate, but will need to play along with a few other related concerns: Index unit, sourcing, and caching.
 
 ### Index unit
 
@@ -42,6 +93,8 @@ the references therein, but sometimes better to iterate through the audio source
 In the case of live data, the iteration is (ultimately) being seeded by time itself. 
 And time doesn't wait. 
 This means that a buffer is required to make live data available enough time for it to be sliced. 
+The source(s) are responsible to _push_ their data onto the buffer, 
+and then buffer reader(s) can have enough time (if buffer size large enough for data and consumption rates) to slice and do their job.
 
 ### Caching
 
