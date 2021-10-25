@@ -1,5 +1,6 @@
 # Example interfaces
 
+
 ## Slabs
 
 Sometimes all we need to do is iterate through the data. 
@@ -8,7 +9,8 @@ Sometimes all we need to do is iterate through the data.
 - The size of the data items might be fixed (e.g. video/audio frames) or not (e.g. files). 
 - Several layers of "structuring" (e.g. split, map, aggregate) may be needed to produce the wanted slabs from the source(s)
 
-![interval_query_--_ordered,_non-overlapping](https://user-images.githubusercontent.com/1906276/133861966-9a1a7bc0-ebcc-49af-b584-a5c012739439.jpg)
+
+<img src="https://user-images.githubusercontent.com/1906276/133861966-9a1a7bc0-ebcc-49af-b584-a5c012739439.jpg" alt="interval_query_--_ordered,_non-overlapping" width="700">
 
 
 ```python
@@ -18,7 +20,7 @@ for slab in slabs:
 ```
 
 Things often involved in making slabs:
-- Chunking data (gathering data until the total is some fixed size, and releasing that "chunk")
+- Chunking data (gathering data until the total is some fixed size, and releasing that "chunk"). For example (for non-overlapping gapless fixed size chunks): `yield from map(list, zip(*([iter(source_iterable)] * chk_size)))`. See also [taped simple chunker](https://github.com/otosense/taped/blob/master/taped/util.py#L192:5) or [other chunkers (slang)](https://github.com/otosense/slang/blob/master/slang/chunkers.py).
 - Chunking time (generate intervals of time, then extracting the corresponding data for that interval)
 - Smart chunking: Sending base slabs through come computation pipeline to decide whether to include it in the iteration or not
 
@@ -47,8 +49,11 @@ Other terms proposed (also in `atypes`):
 
 ## MultiStream matrix
 
-Sometimes we need to 
-![image](https://user-images.githubusercontent.com/1906276/138754719-a768221a-4603-4c1d-abb0-45a40991b022.png)
+Sometimes we need to get (channel, time_interval) slices of data from a buffer of live or persisted data.
+Sometimes we'd like to also write such slices (on a separate buffer
+
+
+<img src="https://user-images.githubusercontent.com/1906276/138754719-a768221a-4603-4c1d-abb0-45a40991b022.png"  width="700">
 
 
 ```python
@@ -106,6 +111,9 @@ Other kinds of cache are also useful in persisted data cases to optimize IO etc.
 * [stream2py issues](https://github.com/i2mint/stream2py/issues)
 
 
+-------------------
+-------------------
+-------------------
 
 **Below are a few older notes kept around for further information (but take with a grain of salt).**
 
