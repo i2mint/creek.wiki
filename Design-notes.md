@@ -109,7 +109,7 @@ Other kinds of cache are also useful in persisted data cases to optimize IO etc.
 ### See also
 * [Slicing indexed segment streams](https://github.com/i2mint/creek/issues/2)
 * [stream2py issues](https://github.com/i2mint/stream2py/issues)
-
+* [creek.labeling](https://github.com/i2mint/creek/blob/master/creek/labeling.py)
 
 -------------------
 -------------------
