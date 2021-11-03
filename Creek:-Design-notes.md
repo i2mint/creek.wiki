@@ -2,6 +2,9 @@
 
 ## The `iter(callable, sentinel)` form.
 
+More about this in [python docs](https://docs.python.org/3/library/functions.html#iter) 
+and [this useful blog post](https://amir.rachum.com/blog/2013/11/10/python-tips-iterate-with-a-sentinel-value/)
+
 We all know `iter(iterable)` to get an iterator (i.e. has a next) from an iterable (i.e. you can loop on it). 
 
 But we (I at least) often forget the `iter(callable, sentinel)` form. 
