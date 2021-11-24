@@ -69,8 +69,77 @@ read = iterable_to_reader([1, 2, 3], sentinel='my_sentinel')
 assert finite_list(iter(read, 'no_more_items')) == [1, 2, 3, 'my_sentinel', 'my_sentinel']
 ```
 
-# Example interfaces
+# Slicing indexed segment streams
 
+[`creek.infinite_sequence.InfiniteSeq `](https://github.com/i2mint/creek/blob/master/creek/infinite_sequence.py) shows how one can get a slicing `[bt:tt]` interface to a stream of items where `bt` and `tt` are in the "items counter" unit. Changing that to another unit can be done by mapping these to and from the unit we need. 
+
+We'd like to have a similar capability, but dealing with a stream of indexed segments. Of course, we can use `InfiniteSeq` as is for this, but what if the index we need to use can't be computed without looking into the streamed items. The item might carry it's index itself (e.g. a json with a "timestamp" field). In other cases, the index can be computed by updating it based on some feature of the stream items (e.g. size of segments): we can use [`creek.tools.DynamicIndexer`](https://github.com/i2mint/creek/blob/master/creek/tools.py) to compute the indices of our items. 
+
+If these items not only have their own, possibly irregular, index, but also the information they carry is relevant to not only a point in time, but an interval in time, we now have a stream of `(interval, segment_data)` items, and we want to not only manage the `bt:tt` with respect to the `interval` information, but also might want to aggregate the matched `segment_data` items in some particular way. 
+
+Example: A stream of (non-fixed-sized) segments of audio bytes coming from a microphone. We manage to maintain a byte offset (with `DynamicIndexer` for example), and with it, create a stream of `(bt, tt, audio_bytes)` triples which we want to query with as `audio[qbt:qtt]`, getting all the bytes in one piece.
+
+## Sample-unit timestamped data
+
+**Problem A**: Given a `stream` of `(dbt, d)` items ordered by `dbt`, `s = Sliceable(stream)` is such that `s[qbt:qtt]` gives us the items that intersect with `(qbt, qtt)` interval. Intersection is a configurable concept. 
+
+**Problem B**: Like problem A, but we have `((dbt, dtt), d)` items. Intersection is a bit more clear here, but still configurable. 
+
+Problem A solves itself by computing `((dbt, dtt), d)` from `(dbt, d)`, and solving Problem B. 
+
+## Design ideas
+
+```
+source -> timestamped_segments -> intersect_with_slice_query -> aggregate -> output
+```
+
+`timestamped_segments` are streams of `(bt, tt, segment)` (or `(bt, segment)`, or just `segment`, with a way get to the normalized form from there). We assume that the stream items are index-sorted already.
+
+![interval_query_--_ordered,_non-overlapping](https://user-images.githubusercontent.com/1906276/133861966-9a1a7bc0-ebcc-49af-b584-a5c012739439.jpg)
+
+### Methods to find intersecting segments
+
+What method might be the "best" depends on what assumptions we can make about the incoming data and how we measure better (tradeoffs of memory vs speed, average vs worst case, etc.). Here are a few ideas though
+
+#### Filter
+
+Use `filter(overlaps_with_query, timestamped_segments)` 
+where `overlaps_with_query = mk_filter_func_for_query(query)` 
+is a boolean function defined by the query interval. 
+
+The advantage here is 
+- it is simple 
+- makes minimal assumptions
+- fits a common pattern, built in python (`filter`)
+
+The disadvantage is that it doesn't take advantage of some assumptions we could make in many cases. 
+For example, that the `timestamped_segments` iterator is sorted. 
+The filter way obliges, by design, a full scan of the segments at every query. 
+We have no way here to skip earlier items or stop the scan early if we know we'll have no more matches. 
+
+#### Maintain index
+
+`InfiniteSeq` solve our slicing problem in the case where timestamps are simple enumerators (`0, 1, 2,...`). 
+In that case, matching a query is direct, since the query (interval) **is** the definition of the slice we want: ``segments[bt:tt]``. 
+
+If the assumptions on ``segments`` are such that we can map the segments' timestamps to the (simple enumerator) index, then we can use this conversion function to map our query to an explicit `bt:tt` slice of the `InfiniteSeq` buffer. 
+
+Sometimes, these assumptions will allow the conversion function to be **computed** through an efficient formula.
+In other situations, we'll have to **maintain an explicit mapping**. 
+
+In general, we'll need a mix of a (maintained) explicit mapping `{query_bt: buffer_index, ...}`, 
+and some indexer to efficiently find the `query_bts` of the mapping corresponding to the query. 
+See for example, the [interval tree](https://en.wikipedia.org/wiki/Interval_tree), [implemented in python here](https://github.com/chaimleib/intervaltree). 
+But again -- one must keep an eye on tradeoffs. 
+The expense of maintaining an interval tree may not always be worth the advantages it has to offer 
+(biased on the query-matching speed).
+
+### See Also
+
+[lined](https://github.com/otosense/lined/tree/master/lined): `Segmenter`, `BufferStats`
+
+
+# Example interfaces
 
 ## Slabs
 
