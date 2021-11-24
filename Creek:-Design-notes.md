@@ -79,9 +79,6 @@ Sometimes all we need to do is iterate through the data.
 - Several layers of "structuring" (e.g. split, map, aggregate) may be needed to produce the wanted slabs from the source(s)
 
 
-<img src="https://user-images.githubusercontent.com/1906276/133861966-9a1a7bc0-ebcc-49af-b584-a5c012739439.jpg" alt="interval_query_--_ordered,_non-overlapping" width="700">
-
-
 ```python
 slabs = make_iterator_of_streaming_data(...)
 for slab in slabs:
