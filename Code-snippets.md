@@ -92,3 +92,45 @@ assert list(dynamically_index(indices, start=(inf, inf),
 ```
 
 Perhaps the dynamical indexing setup should be revised?
+
+# Make a segment reader from an iterable source
+
+```python
+
+from itertools import islice
+
+
+def segmenter(src):
+    """Makes a segment reader from an iterable source.
+    
+    Yields ``(idx, segment)`` pairs.
+    
+    >>> src = [1, 2, 3, 4, 5, 6]
+    >>> get_next_segment = segmenter(src)  # try a subscriptable src
+    >>> assert get_next_segment(2) == (2, [1, 2])
+    >>> assert get_next_segment(3) == (5, [3, 4, 5])
+    >>> assert get_next_segment(4) == (9, [6])
+    >>>
+    >>> get_next_segment = segmenter(iter(src))  # try a non-subscriptable src
+    >>> assert get_next_segment(2) == (2, [1, 2])
+    >>> assert get_next_segment(3) == (5, [3, 4, 5])
+    >>> assert get_next_segment(4) == (9, [6])
+    """
+    i = 0
+    if hasattr(src, '__getitem__'):
+        def get_next_segment(n):
+            nonlocal i
+            seg = src[i:(i + n)]
+            i += n  # Warning: Should use i += len(src) if src is "live"
+            return i, seg
+    else:
+        src = iter(src)
+
+        def get_next_segment(n):
+            nonlocal i
+            seg = list(islice(src, n))
+            i += n  # Warning: Should use i += len(src) if src is "live"
+            return i, seg
+    return get_next_segment
+
+```
