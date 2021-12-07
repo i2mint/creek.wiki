@@ -93,7 +93,11 @@ assert list(dynamically_index(indices, start=(inf, inf),
 
 Perhaps the dynamical indexing setup should be revised?
 
+
+
 # Make a segment reader from an iterable source
+
+TODO: I don't like using nonlocal when I don't need to. I don't think I need to here. Revise.
 
 ```python
 
@@ -134,3 +138,14 @@ def segmenter(src):
     return get_next_segment
 
 ```
+
+src = [1, 2, 3, 4, 5, 6]
+get_next_segment = segmenter(src)  # try a subscriptable src
+assert get_next_segment(2) == (2, [1, 2])
+assert get_next_segment(3) == (5, [3, 4, 5])
+assert get_next_segment(4) == (9, [6])
+
+get_next_segment = segmenter(iter(src))  # try a non-subscriptable src
+assert get_next_segment(2) == (2, [1, 2])
+assert get_next_segment(3) == (5, [3, 4, 5])
+assert get_next_segment(4) == (9, [6])
