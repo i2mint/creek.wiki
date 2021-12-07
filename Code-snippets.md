@@ -139,6 +139,10 @@ def segmenter(src):
 
 ```
 
+Try it out:
+
+```python
+
 src = [1, 2, 3, 4, 5, 6]
 get_next_segment = segmenter(src)  # try a subscriptable src
 assert get_next_segment(2) == (2, [1, 2])
@@ -149,3 +153,4 @@ get_next_segment = segmenter(iter(src))  # try a non-subscriptable src
 assert get_next_segment(2) == (2, [1, 2])
 assert get_next_segment(3) == (5, [3, 4, 5])
 assert get_next_segment(4) == (9, [6])
+```
