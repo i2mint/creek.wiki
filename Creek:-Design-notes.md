@@ -16,6 +16,56 @@ Example: A stream of (non-fixed-sized) segments of audio bytes coming from a mic
 
 Problem A solves itself by computing `((dbt, dtt), d)` from `(dbt, d)`, and solving Problem B. 
 
+## Solution elements
+
+We get from multi-dimensional timestamped streams of data to a single one via flattening 
+(e.g. [MergedStreams](https://github.com/i2mint/creek/blob/c64828d5e68aa8e98952d649515b30a7110eb800/creek/multi_streams.py#L16)). 
+
+Before of after the flattening, we need to normalize the time-unit (multi streams means multi time units, but there's only one 
+query/slicing time unit!).
+
+From there, there's two main routes:
+* iterator: creating an iterator of slabs (i.e. a stream of multi-dimensional data aggregated by time segments (or fixed, or not fixed size)
+* matrix: allowing a the data to be queried by "random-access" (i.e. not necessarily ordered) `bt:tt` slice queries
+
+The difference between both is that the first has a fixed interval query logic (think "a sequence of ordered intervals/windows/chunks"), 
+whereas the second is "on demand"; the data is buffered, and we give access to any data in that buffer, in any query order. 
+
+The matrix approach subsumes the iterator, but the iterator approach is frequently sufficient, and enables simpler optimized code.
+
+As far as the iterator approach goes, one central function is:
+
+```
+slabs_intervals, time_query_intervals -> slabs_intervals
+```
+
+We assume here that (1) the data has been flattened, so can ignore the multidimensional aspect, and 
+(2) the `slabs_intervals` are linked to their data somehow (but we don't need the data for this function.
+
+Central to this is the 
+
+```python
+def intervals_match(slabs_intervals, time_query_intervals) -> bool: ...
+```
+
+function. The default would be (because we assume that both intervals are in the `[bt, tt)` language (i.e. include `bt` and exclude `tt`):
+
+```python
+def default_intervals_match(slabs_intervals, time_query_intervals) -> bool: ...
+    slab_bt, slab_tt = slabs_intervals
+    time_bt, time_tt = time_query_intervals
+    return time_bt <= slab_bt and slab_tt <= time_tt 
+```
+
+But other definitions are immediately useful. One comes to mind:
+
+```
+return time_bt < slab_tt and slab_bt < time_tt 
+               ^   ^           ^     ^
+```
+
+Namely, see the "matched segments" part of the image below.
+
 ## Design ideas
 
 ```
