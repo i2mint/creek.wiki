@@ -120,6 +120,7 @@ The expense of maintaining an interval tree may not always be worth the advantag
 
 # Example interfaces
 
+
 ## Slabs
 
 Sometimes all we need to do is iterate through the data. 
@@ -171,13 +172,20 @@ Sometimes we'd like to also write such slices (on a separate buffer
 
 <img src="https://user-images.githubusercontent.com/1906276/138754719-a768221a-4603-4c1d-abb0-45a40991b022.png"  width="700">
 
+Ideas of interface:
 
 ```python
 s = MultiChannelStream(...)
+
+# reading
 channels = list(s)  # list of channels
 ch = channels[0]
-s[ch]  # time-sliceable iterable
+x = s[ch]  # time-sliceable iterable (i.e., we can do x[bt:tt]
 s[ch][bt:tt]  # the data that happened between (timestamps) `bt` and `tt` (by default `bt` inclusive and `tt` exclusive.
+
+# writing
+s[ch].append(data)  # append to `ch` data  (requires some implicit or explicit (e.g. data:=((bt, tt), array)) timestamps)
+s[ch][bt:tt] = data  # insert `data` as the data of `ch` between `bt` and `tt` (requires time-alignment validation)
 ```
 
 `s[ch][bt:tt]` is a default choice here, but different contexts could call for different variation of this interface. 
@@ -186,6 +194,51 @@ For example:
 * `s[bt:tt][ch]`: If we (mostly) need all the channel data for a give slice
 
 In some cases, it's easy (and not dangerous) to support multiple such interfaces. For example: `s` could support both `s[ch][bt:tt]` and `s[ch, bt:tt]`. Note that `s[ch][bt:tt]` and `s[ch, bt:tt]` could be equivalent, or even the code for one just using the code for the other; but in some cases `s[ch, bt:tt]` could offer opportunities for optimization since the code now has more visibility on the user's intentions (get data for channel, and slice it... This may remind you of the optimization opportunities of GraphML over REST.). 
+
+
+### More interface ideas
+
+A few more ideas on the `[...]` interface of a stream. 
+(Note that some of these are more relevant to persisted storage than a live stream, but again; we'd like the interface to reveal the difference minimally -- only if necessary). 
+
+Rectangular (explicit) selections:
+
+```python
+rectangle = (channel_list, bt:tt)
+data = s[rectangle]
+
+rectangles = [(channel_list, bt:tt), ...]
+data = s[rectangles]
+```
+
+Logical selection:
+
+```python
+filt = ...  # A function filtering (in or out) over channels and/or time and/or data itself
+data = s[filt]
+```
+
+Let's not forget abstract annotations -- namely, naming collections of things, and possibly associating meta-datas to these
+
+```python
+s[alias_of_channel]
+s[named_collection_of_channels]  # for example, corresponding to a user, or project, or asset, or type of data...
+s[collection_of_intervals] # for example, sessions, phases, tags
+s[named_collection_of_rectangles]  # basically, a named dataset (for example, train/test data)
+s.meta[named_collection_of_rectangles]['user_permission'].update(bob={'read': True, 'write': False}, alice={})
+```
+
+More on the `collection_of_intervals` key:
+
+```python
+# let's say somehow we have the following mapping
+tags = {
+    'dog': [(bt, tt), ...],  # those intervals that have be tagged as "dog"
+    'cat': [(bt, tt), ...],  # those intervals that have be tagged as "dog"
+}
+dog_waveforms = s[tags['dog']]['audio']
+```
+
 
 
 ## Other concerns
