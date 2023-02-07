@@ -1,3 +1,7 @@
+# Misc
+
+See [know - design throughts](https://github.com/otosense/know/wiki/Know:-Design-Thoughts) for more context and deliberations on how the interface to streams.
+
 # Slicing indexed segment streams
 
 [`creek.infinite_sequence.InfiniteSeq `](https://github.com/i2mint/creek/blob/master/creek/infinite_sequence.py) shows how one can get a slicing `[bt:tt]` interface to a stream of items where `bt` and `tt` are in the "items counter" unit. Changing that to another unit can be done by mapping these to and from the unit we need. 
