@@ -119,7 +119,7 @@ The expense of maintaining an interval tree may not always be worth the advantag
 
 ### See Also
 
-[lined](https://github.com/otosense/lined/tree/master/lined): `Segmenter`, `BufferStats`
+[creek.tools](https://github.com/i2mint/creek/blob/master/creek/tools.py): `Segmenter`, `BufferStats`
 
 
 # Example interfaces
