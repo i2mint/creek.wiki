@@ -197,7 +197,7 @@ For example:
 * `s[ch, bt:tt]` (e.g. see [`AudioSegment`](https://github.com/otosense/hear/blob/master/hear/tools.py) which does this where `ch` is a filename, or any key that leads to a sliceable waveform -- note that `AudioSegment` also caches the waveform in memory so that multiple slices of a same `ch` (key) are optimized.
 * `s[bt:tt][ch]`: If we (mostly) need all the channel data for a give slice
 
-In some cases, it's easy (and not dangerous) to support multiple such interfaces. For example: `s` could support both `s[ch][bt:tt]` and `s[ch, bt:tt]`. Note that `s[ch][bt:tt]` and `s[ch, bt:tt]` could be equivalent, or even the code for one just using the code for the other; but in some cases `s[ch, bt:tt]` could offer opportunities for optimization since the code now has more visibility on the user's intentions (get data for channel, and slice it... This may remind you of the optimization opportunities of GraphML over REST.). 
+In some cases, it's easy (and not dangerous) to support multiple such interfaces. For example: `s` could support both `s[ch][bt:tt]` and `s[ch, bt:tt]`. Note that `s[ch][bt:tt]` and `s[ch, bt:tt]` could be equivalent, or even the code for one just using the code for the other; but in some cases `s[ch, bt:tt]` could offer opportunities for optimization since the code now has more visibility on the user's intentions (get data for channel, and slice it... This may remind you of the optimization opportunities of [GraphQL over REST](https://www.howtographql.com/basics/1-graphql-is-the-better-rest/).). 
 
 
 ### More interface ideas
