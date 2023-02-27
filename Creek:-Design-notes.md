@@ -112,9 +112,11 @@ In other situations, we'll have to **maintain an explicit mapping**.
 
 In general, we'll need a mix of a (maintained) explicit mapping `{query_bt: buffer_index, ...}`, 
 and some indexer to efficiently find the `query_bts` of the mapping corresponding to the query. 
-See for example, the [interval tree](https://en.wikipedia.org/wiki/Interval_tree), [implemented in python here](https://github.com/chaimleib/intervaltree). 
+With point data, one could use the (builtin package) [bisect](https://docs.python.org/3/library/bisect.html) to maintain a 
+collection in sorted order. 
+For interval data you can go further and use a [interval tree](https://en.wikipedia.org/wiki/Interval_tree), [implemented in python here](https://github.com/chaimleib/intervaltree). 
 But again -- one must keep an eye on tradeoffs. 
-The expense of maintaining an interval tree may not always be worth the advantages it has to offer 
+The expense of maintaining a sorted collection or interval tree may not always be worth the advantages it has to offer 
 (biased on the query-matching speed).
 
 ### See Also
